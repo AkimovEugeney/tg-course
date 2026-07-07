@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  EXPIRED
+  CANCELED
+}
+
+enum LessonProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  telegramId String   @unique
+  name       String?
+  role       UserRole @default(USER)
+
+  courses          Course[]
+  enrollments      Enrollment[]
+  favorites        Favorite[]
+  lessonProgresses LessonProgress[]
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  authorId    Int
+  title       String
+  description String?
+  status      CourseStatus @default(DRAFT)
+  price       Decimal      @default(0.0) @db.Decimal(10, 2)
+  isFree      Boolean      @default(false)
+
+  author      User         @relation(fields: [authorId], references: [id])
+  lessons     Lesson[]
+  enrollments Enrollment[]
+  favorites   Favorite[]
+}
+
+model Lesson {
+  id            Int     @id @default(autoincrement())
+  courseId      Int
+  title         String
+  description   String?
+  position      Int
+  isFreePreview Boolean @default(false)
+
+  course           Course           @relation(fields: [courseId], references: [id])
+  lessonProgresses LessonProgress[]
+
+  @@unique([courseId, position])
+}
+
+model Enrollment {
+  id       Int              @id @default(autoincrement())
+  userId   Int
+  courseId Int
+  status   EnrollmentStatus @default(ACTIVE)
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model Favorite {
+  id       Int @id @default(autoincrement())
+  userId   Int
+  courseId Int
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+}
+
+model LessonProgress {
+  id       Int                  @id @default(autoincrement())
+  userId   Int
+  lessonId Int
+  status   LessonProgressStatus @default(NOT_STARTED)
+
+  user   User   @relation(fields: [userId], references: [id])
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([userId, lessonId])
+}
