@@ -21,6 +21,7 @@ enum EnrollmentStatus {
   ACTIVE
   EXPIRED
   CANCELED
+  PENDING_PAYMENT
 }
 
 enum LessonProgressStatus {
