@@ -30,6 +30,23 @@ enum LessonProgressStatus {
   COMPLETED
 }
 
+enum RefreshTokenStatus {
+  ACTIVE
+  REVOKED
+}
+
+model RefreshToken {
+  id        Int                @id @default(autoincrement())
+  userId    Int
+  tokenHash String             @unique
+  status    RefreshTokenStatus @default(ACTIVE)
+  expiresAt DateTime
+  createdAt DateTime           @default(now())
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+}
+
 model User {
   id         Int      @id @default(autoincrement())
   telegramId String   @unique
@@ -40,6 +57,7 @@ model User {
   enrollments      Enrollment[]
   favorites        Favorite[]
   lessonProgresses LessonProgress[]
+  refreshTokens    RefreshToken[]
 }
 
 model Course {

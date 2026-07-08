@@ -1,7 +1,7 @@
 import { Body, Controller, Param, ParseIntPipe, Post, Get } from '@nestjs/common';
 import { CoursesService } from './courses.service';
-import { CreateCourseDto, PublishCourseDto } from './dto/create-course.dto';
-import { AccessCourseDto } from './dto/enroll-course.dto';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @Controller('courses')
 export class CoursesController {
@@ -18,23 +18,26 @@ export class CoursesController {
     }
 
     @Post()
-    createCourse(@Body() dto: CreateCourseDto) {    
-        return this.coursesService.createCourse(dto);
+    createCourse(
+        @Body() dto: CreateCourseDto,
+        @CurrentUser() user: CurrentUser,
+    ) {    
+        return this.coursesService.createCourse(user.id, dto);
     }
 
     @Post(':courseId/access')
     accessCourse(
         @Param('courseId', ParseIntPipe) courseId: number,
-        @Body() dto: AccessCourseDto
+        @CurrentUser() user: CurrentUser,
     ){
-        return this.coursesService.accessCourse(courseId, dto);
+        return this.coursesService.accessCourse(courseId, user.id);
     }
 
     @Post(':courseId/publish')
     publishCourse(
         @Param('courseId', ParseIntPipe) courseId: number,
-        @Body() dto: PublishCourseDto
+        @CurrentUser() user: CurrentUser,
     ) {
-        return this.coursesService.publishCourse(courseId, dto);
+        return this.coursesService.publishCourse(courseId, user.id);
     }
 }

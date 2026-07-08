@@ -1,12 +1,11 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateCourseDto, PublishCourseDto } from './dto/create-course.dto';
+import { CreateCourseDto } from './dto/create-course.dto';
 import {
   BadRequestException,
   NotFoundException,
   Injectable,
 } from '@nestjs/common';
 import { CourseStatus, EnrollmentStatus } from '@prisma/client';
-import { AccessCourseDto } from './dto/enroll-course.dto';
 
 @Injectable()
 export class CoursesService {
@@ -43,9 +42,9 @@ export class CoursesService {
     return course;
   }
 
-  async createCourse(dto: CreateCourseDto) {
+  async createCourse(authorId: number, dto: CreateCourseDto) {
     const author = await this.prisma.user.findUnique({
-      where: { id: dto.authorId },
+      where: { id: authorId },
     });
 
     if (!author) {
@@ -64,7 +63,7 @@ export class CoursesService {
 
     return this.prisma.course.create({
       data: {
-        authorId: dto.authorId,
+        authorId,
         title: dto.title,
         description: dto.description,
         price: dto.price,
@@ -74,7 +73,7 @@ export class CoursesService {
     });
   }
 
-  async publishCourse(courseId: number, dto: PublishCourseDto) {
+  async publishCourse(courseId: number, authorId: number) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
     });
@@ -83,7 +82,7 @@ export class CoursesService {
       throw new NotFoundException('Course not found');
     }
 
-    if (course.authorId !== dto.authorId) {
+    if (course.authorId !== authorId) {
       throw new BadRequestException('Only the author can publish the course');
     }
 
@@ -105,7 +104,7 @@ export class CoursesService {
     });
   }
 
-  async accessCourse(courseId: number, dto: AccessCourseDto) {
+  async accessCourse(courseId: number, userId: number) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
     });
@@ -119,7 +118,7 @@ export class CoursesService {
     }
 
     const user = await this.prisma.user.findUnique({
-      where: { id: dto.userId },
+      where: { id: userId },
     });
 
     if (!user) {
@@ -129,7 +128,7 @@ export class CoursesService {
     const existingEnrollment = await this.prisma.enrollment.findUnique({
       where: {
         userId_courseId: {
-          userId: dto.userId,
+          userId,
           courseId,
         },
       },
@@ -145,7 +144,7 @@ export class CoursesService {
       const enrollment = await this.prisma.enrollment.upsert({
         where: {
           userId_courseId: {
-            userId: dto.userId,
+            userId,
             courseId,
           },
         },
@@ -153,7 +152,7 @@ export class CoursesService {
           status: EnrollmentStatus.ACTIVE,
         },
         create: {
-          userId: dto.userId,
+          userId,
           courseId,
           status: EnrollmentStatus.ACTIVE,
         },
@@ -167,7 +166,7 @@ export class CoursesService {
     const enrollment = await this.prisma.enrollment.upsert({
       where: {
         userId_courseId: {
-          userId: dto.userId,
+          userId,
           courseId,
         },
       },
@@ -175,7 +174,7 @@ export class CoursesService {
         status: EnrollmentStatus.PENDING_PAYMENT,
       },
       create: {
-        userId: dto.userId,
+        userId,
         courseId,
         status: EnrollmentStatus.PENDING_PAYMENT,
       },

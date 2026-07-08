@@ -1,8 +1,6 @@
 import { IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, Min, IsBoolean } from "class-validator";
 
 export class CreateCourseDto {
-    @IsInt()
-    authorId!: number;
     @IsString()
     @IsNotEmpty()
     title!: string;
@@ -15,8 +13,3 @@ export class CreateCourseDto {
     @IsBoolean()
     isFree!: boolean;
   }
-
-export class PublishCourseDto {
-  @IsInt()
-  authorId!: number;
-}
